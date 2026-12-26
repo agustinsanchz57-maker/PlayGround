@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a1c">
+  <title>PAYBACK: LAST DISTRICT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Payback Last District"><span class="brand-mark">P<span>3</span></span><span class="brand-copy">APEX DESIGNS <b>FIELD OPERATIONS</b></span></a>
+      <div class="operation"><span class="live-dot"></span><span>OPERACIÓN <b>ÚLTIMO DISTRITO</b></span><i>•</i><span class="clock" id="clock">21:40</span></div>
+      <div class="top-actions"><span class="weather"><span id="weather-icon">☀</span><span id="weather-label">DESPEJADO</span></span><button id="sound-toggle" class="icon-button" aria-label="Activar o desactivar sonido">♫</button><button id="pause-button" class="icon-button" aria-label="Pausar">Ⅱ</button></div>
+    </header>
+    <section class="play-area">
+      <div class="canvas-wrap">
+        <canvas id="game" aria-label="Juego de acción cenital"></canvas>
+        <div class="game-hud">
+          <div class="mission-tag"><span class="tag-icon">⌖</span><div><small>OBJETIVO PRINCIPAL</small><strong id="mission-title">ASEGURA EL DISTRITO</strong></div></div>
+          <div class="wanted"><span class="wanted-label">ALERTA</span><div class="stars" id="stars">◆ ◇ ◇ ◇ ◇</div></div>
+          <div class="toast" id="toast"></div>
+          <div class="center-prompt" id="center-prompt"></div>
+          <div class="bottom-hud">
+            <div class="health-block"><div class="hud-label"><span>INTEGRIDAD</span><b id="health-text">100</b></div><div class="meter health-meter"><i id="health-bar"></i></div><div class="armor-row"><span>BLINDAJE</span><div class="meter armor-meter"><i id="armor-bar"></i></div><b id="armor-text">65</b></div></div>
+            <div class="weapon-block"><div class="weapon-icon">╱╲</div><div><small>ARMA EQUIPADA</small><strong id="weapon-name">CINDER-9</strong><span class="ammo" id="ammo">24 <i>/</i> 96</span></div><div class="weapon-key">R<br><small>RECARGAR</small></div></div>
+            <div class="cash-block"><small>EFECTIVO</small><strong>$<span id="cash">2,450</span></strong></div>
+          </div>
+          <div class="controls-hint"><kbd>W A S D</kbd> MOVER <span>·</span> <kbd>CLICK</kbd> DISPARAR <span>·</span> <kbd>E</kbd> VEHÍCULO <span>·</span> <kbd>SHIFT</kbd> CORRER</div>
+          <div class="mobile-controls" aria-label="Controles táctiles"><div id="stick" class="touch-stick"><div class="stick-knob"></div></div><button id="fire-touch" class="touch-fire">FUEGO</button><button id="interact-touch" class="touch-interact">E</button></div>
+        </div>
+      </div>
+      <aside class="intel-panel">
+        <div class="panel-head"><div><span class="eyebrow">SECTOR 07 · SAN PALOMA</span><h1>LA FRONTERA</h1></div><span class="signal">● EN LÍNEA</span></div>
+        <div class="map-frame"><canvas id="minimap" width="240" height="150"></canvas><div class="map-overlay"><span>MAPA TÁCTICO</span><span>N ↑</span></div></div>
+        <div class="district-list"><div class="section-title">CONTROL DEL TERRITORIO <span id="district-count">0 / 3</span></div><div class="district-row" data-district="0"><span class="district-icon">▦</span><div><b>MUELLE ROJO</b><small>BASE DE LOS VULTURES</small></div><i class="district-state">HOSTIL</i></div><div class="district-row" data-district="1"><span class="district-icon">⌂</span><div><b>CASCO VIEJO</b><small>BASE DE LOS COBRAS</small></div><i class="district-state">HOSTIL</i></div><div class="district-row" data-district="2"><span class="district-icon">△</span><div><b>ALTOS DEL SOL</b><small>BASE DE LOS JACKALS</small></div><i class="district-state">HOSTIL</i></div></div>
+        <div class="objective-card"><div class="objective-top"><span class="objective-symbol">✦</span><span>CONTRATO ACTIVO</span><span class="contract-id">#079</span></div><h2 id="objective-title">ROMPE SU LÍNEA</h2><p id="objective-copy">Elimina a los Vultures y reclama su territorio. Mantente dentro del perímetro para completar la toma.</p><div class="objective-progress"><div><span>PROGRESO</span><b id="progress-label">0 / 5</b></div><div class="meter"><i id="progress-bar"></i></div></div><div class="reward"><span>RECOMPENSA DE CAPTURA</span><b>+$1,200</b></div></div>
+        <div class="ally-card"><div class="ally-avatar">M</div><div class="ally-copy"><small>CONTACTO · RADIO</small><b id="radio-name">MARA “SWITCH” VEGA</b><span id="radio-line">«No hay salida fácil. Haz que cuente.»</span></div><button id="radio-button" aria-label="Repetir mensaje">↻</button></div>
+        <div class="panel-footer"><span>PAYBACK 3 <b>· BUILD 0.9.7</b></span><span>♫ <i>RADIO OFF</i></span></div>
+      </aside>
+    </section>
+    <footer class="bottom-strip"><span><i class="mini-dot"></i> SAN PALOMA · COSTA OESTE</span><span id="status-message">LA CIUDAD ESTÁ EN DISPUTA</span><span>FPS <b id="fps">60</b> <i>·</i> v0.9.7</span></footer>
+    <div class="overlay" id="start-screen">
+      <div class="start-card"><div class="start-kicker"><span class="live-dot"></span> APEX DESIGNS PRESENTA</div><div class="title-lockup"><span>PAYBACK</span><strong>3</strong></div><div class="start-rule"></div><p class="start-subtitle">LA CIUDAD NO SE REGALA.<br><b>SE TOMA.</b></p><div class="briefing"><span class="brief-icon">⌖</span><div><b>SAN PALOMA · OPERACIÓN 079</b><small>Tres bandas. Un distrito en disputa. Tu nombre todavía no significa nada.</small></div></div><button id="deploy-button" class="deploy-button"><span>DESPLEGAR</span><b>→</b></button><div class="start-foot"><span>WASD / FLECHAS PARA MOVER</span><span>CLICK PARA DISPARAR</span></div><div class="start-visual">●<span>◈</span>●</div></div>
+    </div>
+    <div class="overlay pause-overlay hidden" id="pause-screen"><div class="pause-card"><span class="eyebrow">SAN PALOMA · OPERACIÓN 079</span><h2>PAUSA TÁCTICA</h2><p>La calle puede esperar. Tus rivales no.</p><button id="resume-button" class="deploy-button"><span>VOLVER AL JUEGO</span><b>→</b></button><button id="restart-button" class="text-button">REINICIAR OPERACIÓN</button></div></div>
+    <div class="overlay win-overlay hidden" id="win-screen"><div class="pause-card"><span class="eyebrow">TERRITORIO ASEGURADO</span><h2>LA CIUDAD<br>ES TUYA.</h2><p id="win-copy">San Paloma ya sabe tu nombre.</p><button id="continue-button" class="deploy-button"><span>SEGUIR JUGANDO</span><b>→</b></button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
