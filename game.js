@@ -225,13 +225,7 @@
   function playerHit(damage) {
     if (player.invuln > 0 || paused) return; player.invuln = .28;
     const absorbed = Math.min(player.armor, damage * .65); player.armor -= absorbed; player.health -= damage - absorbed;
-    if (player.health <= 0) {
-      player.health = 0; paused = true;
-      $('pause-screen').classList.remove('hidden');
-      $('pause-screen').querySelector('h2').textContent = 'OPERACIÓN FALLIDA';
-      $('pause-screen').querySelector('p').textContent = 'Tu equipo te extrajo del distrito. Reinicia la operación para volver a desplegarte.';
-      $('resume-button').classList.add('hidden');
-    }
+    if (player.health <= 0) { player.health = 0; paused = true; $('pause-screen').classList.remove('hidden'); $('pause-screen').querySelector('h2').textContent = 'OPERACIÓN FALLIDA'; $('pause-screen').querySelector('p').textContent = 'Tu equipo te extrajo del distrito. Puedes volver a desplegarte.'; }
   }
   function update(dt) {
     if (paused) return;
@@ -252,14 +246,6 @@
       if (mouse.active) { const p = screen(player.x, player.y); player.angle = Math.atan2(mouse.y - p.y, mouse.x - p.x); }
     }
     player.x = clamp(player.x, 25, W - 25); player.y = clamp(player.y, 25, H - 25);
-    if (touch.fire && player.vehicle < 0) {
-      const target = enemies.reduce((nearest, enemy) => {
-        if (!enemy.alive) return nearest;
-        const distance = dist(player.x, player.y, enemy.x, enemy.y);
-        return distance < 520 && (!nearest || distance < nearest.distance) ? { enemy, distance } : nearest;
-      }, null);
-      if (target) player.angle = Math.atan2(target.enemy.y - player.y, target.enemy.x - player.x);
-    }
     if (mouse.down || touch.fire) firePlayer();
     if (districtIndex < 3) {
       const d = districts[districtIndex];
@@ -292,33 +278,15 @@
   function captureDistrict() {
     const d = districts[districtIndex]; d.captured = true; cash += 1200; player.capture = 0; player.armor = Math.min(100, player.armor + 20); districtIndex++;
     if (districtIndex >= 3) { $('win-copy').textContent = 'Capturaste los tres distritos, eliminaste ' + kills + ' rivales y cobraste $' + cash.toLocaleString('en-US') + '.'; $('win-screen').classList.remove('hidden'); paused = true; }
-    else {
-      notify('TERRITORIO TOMADO · +$1,200 · REFUERZOS ALIADOS');
-      const next = districts[districtIndex];
-      for (let i = 0; i < 2; i++) {
-        const a = i * Math.PI + .4;
-        addEnemy(next.x + Math.cos(a) * 160, next.y + Math.sin(a) * 160, districtIndex, next.count++);
-        next.guards++;
-      }
-    }
+    else { notify('TERRITORIO TOMADO · +$1,200 · REFUERZOS ALIADOS'); for (let i = 0; i < 2; i++) { const a = i * Math.PI + .4; addEnemy(d.x + Math.cos(a) * 160, d.y + Math.sin(a) * 160, districtIndex, districts[districtIndex].count++); districts[districtIndex].guards++; } }
     updateUI();
   }
   function resetOperation() {
-    player.x = 990; player.y = 910; player.angle = -0.3; player.health = 100; player.armor = 65; player.ammo = 24; player.reserve = 96; player.vehicle = -1; player.capture = 0; player.reload = 0; player.fire = 0; player.invuln = 0;
-    cash = 2450; kills = 0; districtIndex = 0; shots = []; particles = []; elapsed = 0; gameTime = 21.66; weatherIndex = 0; rain = false; weatherTick = 0; toastTimer = 0; touch.x = 0; touch.y = 0; touch.fire = false; mouse.down = false; mouse.active = false; radioIndex = 0;
-    $('toast').classList.remove('show');
-    $('radio-name').textContent = 'MARA “SWITCH” VEGA'; $('radio-line').textContent = '«No hay salida fácil. Haz que cuente.»';
-    $('pause-screen').querySelector('h2').textContent = 'PAUSA TÁCTICA';
-    $('pause-screen').querySelector('p').textContent = 'La calle puede esperar. Tus rivales no.';
-    $('resume-button').classList.remove('hidden');
+    player.x = 990; player.y = 910; player.health = 100; player.armor = 65; player.ammo = 24; player.reserve = 96; player.vehicle = -1; player.capture = 0; player.reload = 0;
+    cash = 2450; kills = 0; districtIndex = 0; shots = []; particles = []; elapsed = 0;
     districts.forEach((d, i) => { d.captured = false; d.guards = d.count = i === 0 ? 5 : 6; });
     enemies = []; districts.forEach((d, di) => { for (let i = 0; i < d.count; i++) { const a = i * TAU / d.count + di * .7, r = 88 + (i % 2) * 33; addEnemy(d.x + Math.cos(a) * r, d.y + Math.sin(a) * r, di, i); } });
-    const initialVehicleState = [
-      [840, 875, -0.45, false], [575, 450, 0.6, false],
-      [1420, 950, -1.1, false], [1900, 1450, 0.3, false]
-    ];
-    vehicles.forEach((v, i) => { v.x = initialVehicleState[i][0]; v.y = initialVehicleState[i][1]; v.angle = initialVehicleState[i][2]; v.occupied = initialVehicleState[i][3]; });
-    updateUI();
+    vehicles.forEach(v => v.occupied = false); updateUI();
   }
   function enterVehicle() {
     if (player.vehicle >= 0) { const v = vehicles[player.vehicle]; v.occupied = false; player.vehicle = -1; player.x += 25; notify('A PIE · ' + v.name); return; }
@@ -326,11 +294,8 @@
     vehicles.forEach((v, i) => { const d = dist(player.x, player.y, v.x, v.y); if (d < nearest) { nearest = d; chosen = i; } });
     if (chosen >= 0) { player.vehicle = chosen; vehicles[chosen].occupied = true; player.x = vehicles[chosen].x; player.y = vehicles[chosen].y; notify('AL VOLANTE · ' + vehicles[chosen].name); }
   }
-  function startGame() {
-    $('start-screen').classList.add('hidden'); $('pause-screen').classList.add('hidden'); $('win-screen').classList.add('hidden');
-    paused = false; running = true; mouse.down = false; touch.fire = false; keys = Object.create(null); last = performance.now();
-  }
-  function togglePause() { if (!running || (paused && player.health <= 0)) return; paused = !paused; $('pause-screen').classList.toggle('hidden', !paused); }
+  function startGame() { $('start-screen').classList.add('hidden'); $('pause-screen').classList.add('hidden'); $('win-screen').classList.add('hidden'); paused = false; running = true; if (!last) last = performance.now(); }
+  function togglePause() { if (!running) return; paused = !paused; $('pause-screen').classList.toggle('hidden', !paused); }
   canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.active = true; });
   canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { mouse.down = true; canvas.setPointerCapture(e.pointerId); } });
   window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') mouse.down = false; });
